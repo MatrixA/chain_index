@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "chain-index"
 version = "0.2.2"
-description = "A Python library for managing and organizing AI language model chains"
+description = "A Python library for retrieving information about blockchain networks"
 readme = "README.md"
 authors = [{ name = "gmatrix", email = "gmatrixuniverse@gmail.com" }]
 license = { file = "LICENSE" }

@@ -21,7 +21,7 @@ __all__ = [
     "TokenNotFoundError"
 ]
 
-__version__ = '0.1.8'
+__version__ = '0.2.2'
 __author__ = 'gmatrix'
 __license__ = 'MIT'
 

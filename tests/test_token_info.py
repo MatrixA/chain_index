@@ -48,6 +48,10 @@ def test_get_all_chain_tokens():
     assert "USDT" in all_tokens
     
     # Test getting specific token
+    eth = chain_tokens.get_token("ETH")
+    assert eth.symbol == "ETH"
+    assert eth.contract == "0x0000000000000000000000000000000000000000"
+
     usdt = chain_tokens.get_token("USDT")
     assert usdt.symbol == "USDT"
     assert usdt.decimals == 6

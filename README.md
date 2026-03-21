@@ -1,57 +1,79 @@
+# chain-index
 
-## API Reference
+`chain-index` is a Python package for retrieving blockchain network metadata and common token information from local JSON snapshots.
 
-### `get_chain_info(chain_identifier: Union[int, str]) -> ChainInfo`
+It supports lookups by chain ID, chain name, alias, and short name, and exposes helpers for native, wrapped-native, and common token access.
 
-Retrieves chain information based on the provided identifier.
+## Installation
 
-- `chain_identifier`: Can be an integer (chain ID) or a string (chain name or alias)
-- Returns a `ChainInfo` object containing chain details
-- Raises `ChainNotFoundError` if the chain is not found
+```bash
+pip install chain-index
+```
 
-### `ChainInfo`
+Import the package as `chain_index`:
 
-A Pydantic model representing chain information. Key attributes include:
+```python
+from chain_index import get_chain_info, get_token_info, get_all_chain_tokens
+```
 
-- `name`: Chain name
-- `chainId`: Chain ID
-- `nativeCurrency`: Native currency details (name, symbol, decimals)
-- `wrapperNativeCurrency`: Wrapper native currency details (name, symbol, decimals, contract)
-- `rpc`: List of RPC URLs
-- `explorers`: List of block explorers
+## Quick Start
+
+```python
+from chain_index import get_chain_info, get_token_info, get_all_chain_tokens
+
+ethereum = get_chain_info(1)
+print(ethereum.name)
+print(ethereum.nativeCurrency.symbol)
+
+usdt = get_token_info(1, "USDT")
+print(usdt.contract)
+
+tokens = get_all_chain_tokens(1)
+print(tokens.get_token("ETH").contract)
+print(tokens.get_token("WETH").contract)
+```
+
+## API Overview
+
+### `get_chain_info(chain_identifier)`
+
+Returns a `ChainInfo` model for a chain ID, decimal string, hex string, chain name, alias, or short name.
+
+### `get_token_info(chain_id, symbol)`
+
+Returns a `TokenInfo` model for a common token on the requested chain.
+
+### `get_chain_tokens(chain_id)`
+
+Returns a dictionary of common token symbols to `TokenInfo` models for the requested chain.
+
+### `get_all_chain_tokens(chain_id)`
+
+Returns a `ChainTokens` helper that includes:
+
+- the native token
+- the wrapped native token when available
+- all configured common tokens
 
 ## Development
 
-To set up the development environment:
+```bash
+pip install -e ".[dev]"
+pytest
+```
 
-1. Clone the repository
-2. Install development dependencies: `pip install -e ".[dev]"`
-3. Run tests: `pytest`
+## Data Sources
+
+This project uses chain metadata derived from [chainid.network](https://chainid.network/).
 
 ## Contributing
 
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## Acknowledgements
-
-This project uses data from the [chainid.network](https://chainid.network/) project, which provides a comprehensive list of EVM-compatible chains.
-
-## Support
-
-If you encounter any issues or have questions, please file an issue on the GitHub repository.
+Open an issue or submit a pull request in this repository.
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md) for a detailed history of changes to this project.
+See [CHANGELOG.md](CHANGELOG.md) for notable changes.
 
-## Authors
+## License
 
-- gmatrix - Initial work and maintenance
-
-## Disclaimer
-
-This package is provided as-is, and while we strive for accuracy, we cannot guarantee the correctness of all chain information. Users should verify critical information independently.
+This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.

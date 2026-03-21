@@ -1,13 +1,11 @@
 import json
+from numbers import Integral
 from pathlib import Path
-import logging
-from typing import Union, Optional
-from pydantic import BaseModel, Field
-from .exceptions import ChainNotFoundError, TokenNotFoundError
-import numpy as np
+from typing import Dict, List, Optional, Union
 
-logging.basicConfig(level=logging.DEBUG)  # Change to DEBUG level
-logger = logging.getLogger(__name__)
+from pydantic import BaseModel, Field
+
+from .exceptions import ChainNotFoundError, TokenNotFoundError
 
 class NativeCurrency(BaseModel):
     name: str
@@ -38,17 +36,17 @@ class ChainInfo(BaseModel):
     chain: Optional[str] = None
     chainId: int
     networkId: Optional[int] = None
-    rpc: list[str] = []
-    faucets: list[str] = []
+    rpc: List[str] = Field(default_factory=list)
+    faucets: List[str] = Field(default_factory=list)
     nativeCurrency: NativeCurrency
     wrapperNativeCurrency: Optional[WrapperNativeCurrency] = None
     infoURL: Optional[str] = None
     shortName: str
     icon: Optional[str] = None
-    explorers: Optional[list[Explorer]] = None
+    explorers: Optional[List[Explorer]] = None
     ens: Optional[dict] = None
     slip44: Optional[int] = None
-    common_tokens: Optional[dict[str, TokenInfo]] = None
+    common_tokens: Optional[Dict[str, TokenInfo]] = None
 
 class ChainTokens:
     """Container class for all tokens on a chain"""
@@ -81,9 +79,9 @@ class ChainTokens:
         # Common tokens
         self.common_tokens = get_chain_tokens(chain_id) if str(chain_id) in TOKENS else {}
 
-    def get_all_tokens(self) -> dict[str, TokenInfo]:
+    def get_all_tokens(self) -> Dict[str, TokenInfo]:
         """Get all tokens including native, wrapped native, and common tokens"""
-        all_tokens = {}
+        all_tokens = {self.native_token.symbol: self.native_token}
         if self.wrapped_native:
             all_tokens[self.wrapped_native.symbol] = self.wrapped_native
         all_tokens.update(self.common_tokens)
@@ -114,7 +112,7 @@ TOKENS = load_tokens()
 def get_chain_info(chain_identifier: Union[int, str]) -> ChainInfo:
     # logger.debug(f"Searching for chain: {chain_identifier}")
     for chain in CHAINS:
-        if isinstance(chain_identifier, (int, np.integer)):
+        if isinstance(chain_identifier, Integral):
             if chain_identifier == chain['chainId']:
                 # logger.debug(f"Found chain by ID: {chain_identifier}")
                 return ChainInfo(**chain)
@@ -159,7 +157,7 @@ def get_token_info(chain_id: int, symbol: str) -> TokenInfo:
     
     return TokenInfo(**token, chain_id=chain_id)
 
-def get_chain_tokens(chain_id: int) -> dict[str, TokenInfo]:
+def get_chain_tokens(chain_id: int) -> Dict[str, TokenInfo]:
     """Get all common tokens for a specific chain.
     
     Args:
