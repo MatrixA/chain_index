@@ -2,7 +2,9 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## 0.2.2+matrixa.1 — 2026-12-12
+
+GitHub release of the MatrixA fork based on the upstream 0.2.2 codebase.
 
 ### Changed
 

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "chain-index"
-version = "0.2.2"
+version = "0.2.2+matrixa.1"
 description = "A Python library for retrieving information about blockchain networks"
 readme = "README.md"
 authors = [{ name = "gmatrix", email = "gmatrixuniverse@gmail.com" }]
@@ -22,7 +22,8 @@ dependencies = [
 requires-python = ">=3.7"
 
 [project.urls]
-Homepage = "https://github.com/gmatrixuniverse/chain_index"
+Homepage = "https://github.com/MatrixA/chain_index"
+Upstream = "https://github.com/gmatrixuniverse/chain_index"
 
 [project.optional-dependencies]
 dev = ["pytest"]

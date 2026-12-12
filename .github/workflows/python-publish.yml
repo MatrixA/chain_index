@@ -17,7 +17,8 @@ permissions:
 
 jobs:
   deploy:
-
+    # Local version tags (e.g. v0.2.2+matrixa.1) are GitHub-only builds.
+    if: ${{ !contains(github.event.release.tag_name, '+') }}
     runs-on: ubuntu-latest
 
     steps:

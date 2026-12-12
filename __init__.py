@@ -1,4 +1,5 @@
 from chain_index import (
+    __version__,
     get_chain_info, 
     ChainInfo, 
     TokenInfo,
@@ -21,5 +22,3 @@ __all__ = [
     'ChainNotFoundError',
     'TokenNotFoundError'
 ]
-
-__version__ = '0.1.8'

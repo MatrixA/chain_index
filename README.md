@@ -6,9 +6,16 @@ It supports lookups by chain ID, chain name, alias, and short name, and exposes 
 
 ## Installation
 
+Install this MatrixA fork from its GitHub release in a fresh virtual environment.
+
 ```bash
-pip install chain-index
+python -m pip install "https://github.com/MatrixA/chain_index/releases/download/v0.2.2%2Bmatrixa.1/chain_index-0.2.2%2Bmatrixa.1-py3-none-any.whl"
 ```
+
+The fork is based on 0.2.2 and shares the `chain_index` import name with
+[upstream on PyPI](https://pypi.org/project/chain-index/). Upstream 0.3.0
+also provides `constants`, `protocols` and an Ethereum WBTC entry that are
+absent from this fork. Use separate environments if you need both.
 
 Import the package as `chain_index`:
 
