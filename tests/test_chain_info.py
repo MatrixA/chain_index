@@ -16,7 +16,8 @@ def test_get_chain_info_by_name():
     polygon = get_chain_info("Polygon Mainnet")
     assert isinstance(polygon, ChainInfo)
     assert polygon.chainId == 137
-    assert polygon.nativeCurrency.symbol == "MATIC"
+    assert polygon.nativeCurrency.symbol == "POL"
+    assert get_chain_info("MATIC").chainId == 137
 
 def test_get_chain_info_case_insensitive():
     bsc = get_chain_info("binance smart chain")
@@ -50,9 +51,78 @@ def test_get_chain_by_short_name():
     assert ethereum.chainId == 1
 
 def test_incomplete_chain_info():
-    # Test a chain that might have incomplete information
-    chain = get_chain_info(8217)  # Klaytn Mainnet Cypress
-    assert isinstance(chain, ChainInfo)
-    assert chain.name == "Klaytn Mainnet Cypress"
-    assert chain.chainId == 8217
-    assert chain.nativeCurrency.symbol == "KLAY"
+    assert get_chain_info(402).chain is None
+
+
+@pytest.mark.parametrize("key", [8217, "kaia", "Klaytn Mainnet Cypress", "CYPRESS"])
+def test_kaia_legacy_names(key):
+    chain = get_chain_info(key)
+    assert (chain.chainId, chain.name, chain.nativeCurrency.symbol) == (8217, "Kaia Mainnet", "KAIA")
+
+
+def test_every_chain_and_numeric_representation():
+    assert len(CHAINS) == len({row["chainId"] for row in CHAINS})
+    assert max(row["chainId"] for row in CHAINS) > 2**40
+    assert any(row.get("status") == "deprecated" for row in CHAINS)
+    for row in CHAINS:
+        key = row["chainId"]
+        expected = ChainInfo(**row)
+        for value in (key, str(key), hex(key)):
+            assert get_chain_info(value) == expected
+
+
+@pytest.mark.parametrize("key, expected", [
+    ("SOL", -1), ("btc", 0), ("Ether", 1), ("op", 10), ("BSC", 56),
+    ("0X89", 137), ("000137", 137), ("0xl3", 7117),
+    ("Blast", 81457), ("Arc", 5042), ("RealChain Mainnet", 121),
+    ("anubi", 6714), ("ANUBIS Testnet", 2526), ("Monad", 143),
+    ("Unichain", 130), ("Sonic", 146), ("abstract", 2741), ("tempo", 4217),
+    ("MegaETH", 4326), ("plasma", 9745), ("Ink", 57073), ("berachain", 80094),
+])
+def test_lookup_priority_and_coverage(key, expected):
+    assert get_chain_info(key).chainId == expected
+
+
+@pytest.mark.parametrize("key, chain_id, symbol, rpc", [
+    ("0X3E7", 999, "HYPE", "https://rpc.hyperliquid.xyz/evm"),
+    ("EthereumPoW", 10001, "ETHW", "https://mainnet.ethereumpow.org"),
+])
+def test_replaced_testnets(key, chain_id, symbol, rpc):
+    chain = get_chain_info(key)
+    assert (chain.chainId, chain.nativeCurrency.symbol, chain.rpc) == (chain_id, symbol, [rpc])
+
+
+@pytest.mark.parametrize("key", [
+    54555, "twan", "Wanchain Testnet", "smartbchtest", "Smart Bitcoin Cash Testnet",
+    "0x", "0xnope", "1.0", "", None, 1.0, [], 2**200,
+])
+def test_unknown_and_invalid_identifiers(key):
+    with pytest.raises(ChainNotFoundError):
+        get_chain_info(key)
+
+
+def test_results_do_not_share_mutable_fields():
+    chain = get_chain_info(1)
+    chain.name = "changed"
+    chain.nativeCurrency.symbol = "changed"
+    chain.wrapperNativeCurrency.contract = "changed"
+    chain.rpc.clear()
+    chain.faucets.append("changed")
+    chain.ens.clear()
+    chain.explorers[0].url = "changed"
+    fresh = get_chain_info("eth")
+    assert fresh.name == "Ethereum Mainnet" and fresh.nativeCurrency.symbol == "ETH"
+    assert fresh.wrapperNativeCurrency.contract.startswith("0x")
+    assert fresh.rpc and "changed" not in fresh.faucets and fresh.ens["registry"]
+    assert fresh.explorers[0].url.startswith("https://")
+
+
+def test_non_builtin_integral_without_numpy():
+    from numbers import Integral
+
+    @Integral.register
+    class ExternalInteger:
+        def __int__(self):
+            return 137
+
+    assert get_chain_info(ExternalInteger()).chainId == 137

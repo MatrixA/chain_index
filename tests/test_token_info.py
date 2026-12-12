@@ -60,3 +60,25 @@ def test_get_token_not_found():
     chain_tokens = get_all_chain_tokens(1)
     with pytest.raises(TokenNotFoundError):
         chain_tokens.get_token("NONEXISTENT") 
+
+
+def test_token_precedence_and_isolation():
+    tokens = get_all_chain_tokens(1)
+    assert tokens.get_token("weth") is tokens.common_tokens["WETH"]
+    assert tokens.get_token("WeTh") is tokens.get_all_tokens()["WETH"]
+    del tokens.common_tokens["WETH"]
+    assert tokens.get_token("weth") is tokens.wrapped_native
+    tokens.common_tokens["ETH"] = tokens.common_tokens["USDT"]
+    assert tokens.get_token("eth") is tokens.common_tokens["ETH"]
+    tokens.common_tokens["USDT"].name = "changed"
+    assert get_token_info(1, "usdt").name != "changed"
+    assert get_all_chain_tokens(1).get_token("ETH").symbol == "ETH"
+
+
+def test_mixed_case_native_on_chain_without_common_tokens():
+    tokens = get_all_chain_tokens(97)
+    assert tokens.get_token("tBNB") is tokens.native_token
+    assert tokens.get_token("Tbnb").symbol == "tBNB"
+    assert tokens.common_tokens == {}
+    with pytest.raises(ChainNotFoundError):
+        get_chain_tokens(97)

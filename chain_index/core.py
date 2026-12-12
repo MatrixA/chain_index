@@ -1,4 +1,5 @@
 import json
+from copy import deepcopy
 from numbers import Integral
 from pathlib import Path
 from typing import Dict, List, Optional, Union
@@ -88,50 +89,73 @@ class ChainTokens:
         return all_tokens
 
     def get_token(self, symbol: str) -> TokenInfo:
-        """Get a specific token by symbol"""
+        """Match get_all_tokens() precedence without creating a merged dict."""
         symbol = symbol.upper()
-        all_tokens = self.get_all_tokens()
-        if symbol not in all_tokens:
-            raise TokenNotFoundError(f"Token {symbol} not found on chain {self.chain_id}")
-        return all_tokens[symbol]
+        common = self.common_tokens.get(symbol)
+        if common is not None:
+            return common
+        if self.wrapped_native and self.wrapped_native.symbol.upper() == symbol:
+            return self.wrapped_native
+        if self.native_token.symbol.upper() == symbol:
+            return self.native_token
+        raise TokenNotFoundError(f"Token {symbol} not found on chain {self.chain_id}")
+
 
 def load_chains():
     json_path = Path(__file__).parent / 'data' / 'chains.json'
-    with open(json_path, 'r') as f:
+    with open(json_path, 'r', encoding='utf-8') as f:
         return json.load(f)
 
-CHAINS = load_chains()
 
 def load_tokens():
     json_path = Path(__file__).parent / 'data' / 'common_tokens.json'
-    with open(json_path, 'r') as f:
+    with open(json_path, 'r', encoding='utf-8') as f:
         return json.load(f)
 
+
+def _build_indexes(chains):
+    # The updater orders rows by source, mainnet first, then ID. Within a
+    # field the first row wins. Later passes give names and aliases priority.
+    by_id = {row["chainId"]: row for row in chains}
+    by_text = {row["shortName"].lower(): row for row in reversed(chains)}
+    for row in reversed(chains):
+        by_text[row["name"].lower()] = row
+    for row in reversed(chains):
+        for alias in row.get("alias", ()):
+            by_text[alias.lower()] = row
+    return by_id, by_text
+
+
+CHAINS = load_chains()
 TOKENS = load_tokens()
+_BY_ID, _BY_TEXT = _build_indexes(CHAINS)
+
 
 def get_chain_info(chain_identifier: Union[int, str]) -> ChainInfo:
-    # logger.debug(f"Searching for chain: {chain_identifier}")
-    for chain in CHAINS:
-        if isinstance(chain_identifier, Integral):
-            if chain_identifier == chain['chainId']:
-                # logger.debug(f"Found chain by ID: {chain_identifier}")
-                return ChainInfo(**chain)
-        elif isinstance(chain_identifier, str):
-            if (chain_identifier.lower() == chain['name'].lower() or
-                chain_identifier.lower() in [alias.lower() for alias in chain.get('alias', [])] or
-                chain_identifier.lower() == chain.get('shortName', '').lower()):
-                # logger.debug(f"Found chain by name or alias: {chain_identifier}")
-                return ChainInfo(**chain)
+    """Look up a chain by integer ID, decimal/hex string, name or alias."""
+    row = None
+    if isinstance(chain_identifier, int):
+        row = _BY_ID.get(chain_identifier)
+    elif isinstance(chain_identifier, str):
+        key = chain_identifier.lower()
+        row = _BY_TEXT.get(key)
+        if row is None:
             try:
-                # Handle both decimal and hexadecimal string representations
-                chain_id = int(chain_identifier, 16 if chain_identifier.lower().startswith('0x') else 10)
-                if chain_id == chain['chainId']:
-                    # logger.debug(f"Found chain by ID (string): {chain_identifier}")
-                    return ChainInfo(**chain)
+                base = 16 if key.startswith(("0x", "-0x", "+0x")) else 10
+                row = _BY_ID.get(int(key, base))
             except ValueError:
                 pass
-    # logger.debug(f"Chain not found: {chain_identifier}")
-    raise ChainNotFoundError(f"Chain not found: {chain_identifier}")
+    elif isinstance(chain_identifier, Integral):
+        row = _BY_ID.get(int(chain_identifier))
+
+    if row is None:
+        raise ChainNotFoundError(f"Chain not found: {chain_identifier}")
+    info = ChainInfo(**row)
+    # Pydantic 1 may return the original untyped dict from the snapshot.
+    if info.ens is not None and info.ens is row["ens"]:
+        info.ens = deepcopy(info.ens)
+    return info
+
 
 def get_token_info(chain_id: int, symbol: str) -> TokenInfo:
     """Get token information for a specific chain and symbol.

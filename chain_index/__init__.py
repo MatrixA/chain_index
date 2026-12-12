@@ -21,7 +21,7 @@ __all__ = [
     "TokenNotFoundError"
 ]
 
-__version__ = '0.2.2'
+__version__ = '0.2.2+matrixa.1'
 __author__ = 'gmatrix'
 __license__ = 'MIT'
 
@@ -46,5 +46,5 @@ Quick example:
     except (ChainNotFoundError, TokenNotFoundError) as e:
         print(f"Error: {e}")
 
-For more information, visit: https://github.com/gmatrixuniverse/chain-index
+For more information, visit: https://github.com/MatrixA/chain_index
 """
