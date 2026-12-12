@@ -1,0 +1,3 @@
+include CHANGELOG.md
+include scripts/chain_overrides.json scripts/update_chains.py
+include benchmarks/README.md benchmarks/benchmark.py

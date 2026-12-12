@@ -1,0 +1,194 @@
+{
+  "local": [
+    {
+      "name": "Bitcoin",
+      "chain": "BTC",
+      "rpc": [],
+      "faucets": [],
+      "nativeCurrency": {
+        "name": "Bitcoin",
+        "symbol": "BTC",
+        "decimals": 8
+      },
+      "infoURL": "https://bitcoin.org",
+      "shortName": "btc",
+      "chainId": 0,
+      "networkId": 0,
+      "icon": "bitcoin",
+      "explorers": [
+        {
+          "name": "blockchain.info",
+          "url": "https://blockchain.info",
+          "standard": "none"
+        }
+      ],
+      "alias": [
+        "BTC",
+        "Bitcoin"
+      ]
+    },
+    {
+      "name": "Solana",
+      "chain": "SOL",
+      "rpc": [
+        "https://api.mainnet-beta.solana.com"
+      ],
+      "faucets": [],
+      "nativeCurrency": {
+        "name": "Solana",
+        "symbol": "SOL",
+        "decimals": 9
+      },
+      "infoURL": "https://solana.com",
+      "shortName": "sol",
+      "chainId": -1,
+      "networkId": -1,
+      "icon": "solana",
+      "explorers": [
+        {
+          "name": "Solana Explorer",
+          "url": "https://explorer.solana.com",
+          "standard": "none"
+        }
+      ],
+      "alias": [
+        "SOL",
+        "Solana"
+      ]
+    }
+  ],
+  "overrides": {
+    "1": {
+      "name": "Ethereum Mainnet",
+      "symbol": "ETH",
+      "alias": [
+        "ETH",
+        "Ether",
+        "Ethereum"
+      ],
+      "wrapperNativeCurrency": {
+        "name": "Wrapped ETH",
+        "symbol": "WETH",
+        "decimals": 18,
+        "contract": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+      }
+    },
+    "10": {
+      "name": "OP Mainnet",
+      "symbol": "ETH",
+      "alias": [
+        "Optimism",
+        "OP",
+        "Optimism Ethereum"
+      ]
+    },
+    "56": {
+      "name": "BNB Smart Chain Mainnet",
+      "symbol": "BNB",
+      "alias": [
+        "BNB Chain",
+        "Binance Smart Chain",
+        "BSC"
+      ]
+    },
+    "130": {
+      "name": "Unichain",
+      "symbol": "ETH"
+    },
+    "137": {
+      "name": "Polygon Mainnet",
+      "symbol": "POL",
+      "alias": [
+        "matic",
+        "Polygon"
+      ]
+    },
+    "143": {
+      "name": "Monad",
+      "symbol": "MON"
+    },
+    "146": {
+      "name": "Sonic Mainnet",
+      "symbol": "S",
+      "alias": [
+        "Sonic"
+      ]
+    },
+    "999": {
+      "name": "HyperEVM",
+      "symbol": "HYPE",
+      "useChainList": true,
+      "reference": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/hyperevm",
+      "rpc": [
+        "https://rpc.hyperliquid.xyz/evm"
+      ],
+      "alias": [
+        "Hyperliquid",
+        "Hyperliquid EVM",
+        "HYPE"
+      ]
+    },
+    "2741": {
+      "name": "Abstract",
+      "symbol": "ETH"
+    },
+    "4217": {
+      "name": "Tempo Mainnet Presto",
+      "symbol": "USD",
+      "alias": [
+        "Tempo",
+        "Tempo Mainnet"
+      ]
+    },
+    "4326": {
+      "name": "MegaETH Mainnet",
+      "symbol": "ETH"
+    },
+    "5042": {
+      "name": "Arc",
+      "symbol": "USDC"
+    },
+    "8217": {
+      "name": "Kaia Mainnet",
+      "symbol": "KAIA",
+      "alias": [
+        "Kaia",
+        "Klaytn",
+        "Klaytn Mainnet Cypress",
+        "Cypress"
+      ]
+    },
+    "9745": {
+      "name": "Plasma Mainnet",
+      "symbol": "XPL"
+    },
+    "10001": {
+      "name": "ETHW-mainnet",
+      "symbol": "ETHW",
+      "useChainList": true,
+      "reference": "https://medium.com/%40ETHW/ethw-mainnet-info-released-d775865a05e6",
+      "rpc": [
+        "https://mainnet.ethereumpow.org"
+      ],
+      "alias": [
+        "EthereumPoW"
+      ]
+    },
+    "42161": {
+      "name": "Arbitrum One",
+      "symbol": "ETH",
+      "alias": [
+        "Arbitrum",
+        "arb"
+      ]
+    },
+    "57073": {
+      "name": "Ink",
+      "symbol": "ETH"
+    },
+    "80094": {
+      "name": "Berachain",
+      "symbol": "BERA"
+    }
+  }
+}
